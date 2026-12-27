@@ -41,10 +41,10 @@ export function Home({ writing }: { writing: Post[] }) {
       </div>
 
       <section aria-label="Projects and film" className="quilt">
+        <Film />
         {featuredProjects().map((project, index) => (
           <ProjectPanel key={project.slug} project={project} wide={index === 0} />
         ))}
-        <Film />
       </section>
       <p className="mt-6">
         <Link href="/projects" className="text-link" transitionTypes={FORWARD}>
