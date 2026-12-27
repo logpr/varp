@@ -1,5 +1,4 @@
-import { Lines } from "@/components/lines";
-import { PageTitle } from "@/components/page-title";
+import { List } from "@/components/list";
 import type { Metadata } from "next";
 import { getAllBlogPostsList } from "../db/blog";
 import {
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-static";
 
 const monthYear = new Intl.DateTimeFormat("en-US", {
-  month: "short",
+  month: "long",
   year: "numeric",
 });
 
@@ -80,15 +79,20 @@ export default async function Blog() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(blogCollectionJsonLd) }}
       />
-      <PageTitle title="Blog" description="Writing on software, the web, and building things." />
-      <Lines
-        items={posts.map((post) => ({
-          name: post.metadata.title,
-          href: `/blog/${post.slug}`,
-          when: monthYear.format(new Date(`${post.metadata.publishedAt}T12:00:00`)),
-          dateTime: post.metadata.publishedAt,
-        }))}
-      />
+      <h1 className="display">Blog</h1>
+      <div className="mt-10">
+        <List
+          items={posts.map((post) => ({
+            name: post.metadata.title,
+            href: `/blog/${post.slug}`,
+            text: (
+              <time dateTime={post.metadata.publishedAt}>
+                {monthYear.format(new Date(`${post.metadata.publishedAt}T12:00:00`))}
+              </time>
+            ),
+          }))}
+        />
+      </div>
     </PageTransition>
   );
 }

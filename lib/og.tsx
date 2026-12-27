@@ -8,32 +8,32 @@ import { OG_SIZE, SITE_NAME, SITE_URL } from "@/lib/site";
 const HOST = SITE_URL.replace(/^https?:\/\//, "");
 
 /*
-  Share images in the site's own clothes: white paper, ink, one hairline,
-  JetBrainsMono Nerd Font at 400 and 500. A page's card should look like the page it opens.
+  Share images in the site's own clothes: white, black type, Mona Sans at 400
+  and 600. A page's card should look like the page it opens.
 
   next/og can't read woff2, so the cards use the static TTF cuts in
   assets/fonts. Nothing is fetched at build time.
 */
 
-const INK = "#1d1d1f";
-const INK_2 = "#6e6e73";
-const RULE = "#e8e8ed";
+const INK = "#000000";
+const INK_2 = "#55585e";
+const RULE = "#dfe1e4";
 const PAPER = "#ffffff";
 
-type Weight = 400 | 500;
+type Weight = 400 | 600;
 type Font = { name: string; data: Buffer; weight: Weight; style: "normal" };
 
 const FILES: { file: string; weight: Weight }[] = [
-  { file: "jetbrains-mono-nerd-400.ttf", weight: 400 },
-  { file: "jetbrains-mono-nerd-500.ttf", weight: 500 },
+  { file: "mona-sans-400.ttf", weight: 400 },
+  { file: "mona-sans-600.ttf", weight: 600 },
 ];
 
 let fonts: Promise<Font[]> | null = null;
 
-function jetbrains(): Promise<Font[]> {
+function loadFonts(): Promise<Font[]> {
   fonts ??= Promise.all(
     FILES.map(async ({ file, weight }) => ({
-      name: "JetBrainsMono Nerd Font",
+      name: "Mona Sans",
       weight,
       style: "normal" as const,
       data: await readFile(path.join(process.cwd(), "assets/fonts", file)),
@@ -62,7 +62,7 @@ interface CardProps {
 }
 
 export async function card({ title, subtitle, meta, quote }: CardProps): Promise<ImageResponse> {
-  const loaded = await jetbrains();
+  const loaded = await loadFonts();
   const size = quote ? Math.min(titleSize(title), 56) : titleSize(title);
 
   return new ImageResponse(
@@ -77,17 +77,17 @@ export async function card({ title, subtitle, meta, quote }: CardProps): Promise
           padding: "72px 80px 64px",
           background: PAPER,
           color: INK,
-          fontFamily: "JetBrainsMono Nerd Font",
+          fontFamily: "Mona Sans",
         }}
       >
-        <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: INK }}>{SITE_NAME}</div>
+        <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: INK }}>{SITE_NAME}</div>
 
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 980 }}>
           <div
             style={{
               display: "flex",
               fontSize: size,
-              fontWeight: quote ? 400 : 500,
+              fontWeight: quote ? 400 : 600,
               lineHeight: 1.12,
               letterSpacing: "-0.025em",
               color: INK,

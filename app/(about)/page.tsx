@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAllBlogPostsList } from "@/app/db/blog";
-import { Home, type Dated } from "@/components/home/home";
+import { Home } from "@/components/home/home";
 import {
   FEED_URL,
   PERSON_ID,
@@ -12,6 +12,7 @@ import {
   baseTwitter,
   jsonLd,
 } from "@/lib/site";
+import { FILM } from "@/lib/film";
 import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = {
@@ -59,13 +60,25 @@ const structuredData = {
       isPartOf: { "@id": WEBSITE_ID },
       mainEntity: { "@id": PERSON_ID },
     },
+    {
+      "@type": "VideoObject",
+      "@id": `${SITE_URL}/#film`,
+      name: FILM.title,
+      description: FILM.description,
+      thumbnailUrl: `${SITE_URL}${FILM.still}`,
+      uploadDate: FILM.published,
+      duration: `PT${Math.floor(FILM.seconds / 60)}M${FILM.seconds % 60}S`,
+      url: FILM.url,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${FILM.id}`,
+      creator: { "@id": PERSON_ID },
+    },
   ],
 };
 
 export default async function HomePage() {
   const posts = await getAllBlogPostsList();
 
-  const writing: Dated[] = posts.map((post) => ({
+  const writing = posts.map((post) => ({
     title: post.metadata.title,
     href: `/blog/${post.slug}`,
     date: post.metadata.publishedAt,

@@ -12,6 +12,7 @@
 */
 
 import { getAllBlogPosts, getAllBlogPostsList } from "@/app/db/blog";
+import { FILM, clock } from "@/lib/film";
 import { elsewhere, EMAIL, software, work } from "@/lib/home";
 import { getAllProjects } from "@/lib/projects";
 import { AUTHOR, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
@@ -242,9 +243,9 @@ export function projectMarkdown(slug: string): string | null {
   return parts.join("\n");
 }
 
-function lineMarkdown(line: { name: string; note?: string; href: string; when?: string }): string {
+function lineMarkdown(line: { name: string; note?: string; href: string }): string {
   const href = line.href.startsWith("/") ? `${SITE}${line.href}` : line.href.startsWith("#") ? `${SITE}/${line.href}` : line.href;
-  return `- [${line.name}](${href})${line.note ? `, ${line.note}` : ""}${line.when ? ` (${line.when})` : ""}`;
+  return `- [${line.name}](${href})${line.note ? `, ${line.note}` : ""}`;
 }
 
 export async function homeMarkdown(): Promise<string> {
@@ -253,9 +254,15 @@ export async function homeMarkdown(): Promise<string> {
     header(AUTHOR, SITE, ["Developer and researcher"]),
     SUMMARY,
     "",
+    "## Documentary",
+    "",
+    `[${FILM.title}](${FILM.url}), ${clock(FILM.seconds)}. ${FILM.description}`,
+    "",
+    ...FILM.chapters.map((chapter, index) => `${index + 1}. ${chapter.title} (${clock(chapter.at)})`),
+    "",
     "## Work",
     "",
-    ...work.flatMap((line) => [lineMarkdown(line), ...(line.made ?? []).map((child) => `  ${lineMarkdown(child)}`)]),
+    ...work.map(lineMarkdown),
     "",
     "## Projects",
     "",

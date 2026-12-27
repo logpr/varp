@@ -18,17 +18,15 @@ import {
 } from "@/lib/site";
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111214" },
+  ],
+  colorScheme: "light dark",
 };
 
-/*
-  Runs before paint, so nothing on the page jumps once React arrives.
-  - Counts visits: one per session. The home page cuts a notch for each.
-  - Remembers when the previous visit was, to mark what's new since.
-  - Marks a session as seen, so the home page only assembles itself once.
-*/
-const bootScript = `try{var d=document.documentElement,s=sessionStorage,l=localStorage;if(s.getItem("od:session")){d.dataset.seen=""}else{l.setItem("od:visits",String((+l.getItem("od:visits")||0)+1));s.setItem("od:prev",l.getItem("od:last")||"");l.setItem("od:last",String(Date.now()));s.setItem("od:session","1")}}catch(e){}`;
+/* Runs before paint, so a saved theme never flashes the other one first. */
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -97,13 +95,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Both cuts are on the first screen: body at 400, the name at 500.
-  preload("/fonts/jetbrains-mono-nerd-400.befb3ed3.woff2", {
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  });
-  preload("/fonts/jetbrains-mono-nerd-500.ea8a8f9f.woff2", {
+  preload("/fonts/mona-sans.62e40f6e.woff2", {
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
@@ -112,14 +104,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="bg-paper text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLd(personStructuredData) }}
         />
-        <div className="site mx-auto w-full max-w-[800px] px-6 pb-20 pt-10 sm:pt-14">
+        <div className="site mx-auto w-full max-w-[800px] px-6 pb-20 pt-6 sm:pt-8">
           <Header />
           <main>{children}</main>
         </div>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
-import { Lines } from "@/components/lines";
-import { PageTitle } from "@/components/page-title";
+import { List } from "@/components/list";
 import { getAllProjects } from "@/lib/projects";
 import { PageTransition } from "@/components/transitions";
 
@@ -35,16 +34,16 @@ export default function ProjectsPage() {
 
   return (
     <PageTransition>
-      <PageTitle title="Projects" description="A few things I have built." />
-      <Lines
-        items={projects.map((project) => ({
-          name: project.title,
-          note: project.note || undefined,
-          href: `/projects/${project.slug}`,
-          when: String(new Date(project.date).getFullYear()),
-          dateTime: project.date,
-        }))}
-      />
+      <h1 className="display">Projects</h1>
+      <div className="mt-10">
+        <List
+          items={projects.map((project) => ({
+            name: project.title,
+            href: `/projects/${project.slug}`,
+            text: project.description || project.tags[0],
+          }))}
+        />
+      </div>
     </PageTransition>
   );
 }

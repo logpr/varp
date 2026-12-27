@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProjectBySlug, getAllProjects } from "@/lib/projects";
+import { lookOf } from "@/lib/looks";
 import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
+import { ProjectPanel } from "@/components/project-panel";
 import { ZoomableImage } from "@/components/zoomable-image";
 import { BACK, DetailTitle, PageTransition } from "@/components/transitions";
 
@@ -62,88 +64,73 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const screenshots = project.screenshots.filter(publicFileExists);
 
-  const external = [
-    project.liveUrl && { label: "Visit site", href: project.liveUrl },
-    project.githubUrl && { label: "Source", href: project.githubUrl },
-  ].filter(Boolean) as { label: string; href: string }[];
+  const link = (href: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-link">
+      {href.replace(/^https:\/\/|\?.*$/g, "")}
+    </a>
+  );
+
+  const facts: { name: string; text: React.ReactNode }[] = [
+    ...project.highlights.map((highlight) => ({ name: highlight.title, text: highlight.description })),
+    ...(project.tags.length > 0 ? [{ name: "Written in", text: project.tags.join(", ") }] : []),
+    ...(project.liveUrl ? [{ name: "Website", text: link(project.liveUrl) }] : []),
+    ...(project.githubUrl ? [{ name: "Source", text: link(project.githubUrl) }] : []),
+  ];
 
   return (
     <PageTransition>
-    <article>
-      <header>
-        <DetailTitle href={`/projects/${project.slug}`}>
-          <h1 className="text-title">{project.title}</h1>
-        </DetailTitle>
-        {project.description ? <p className="mt-3 text-ink-2">{project.description}</p> : null}
-        <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-small text-ink-2">
-          <time dateTime={project.date}>{new Date(project.date).getFullYear()}</time>
-          {project.tags.slice(0, 3).map((tag) => (
-            <span key={tag}>{tag}</span>
+      <article>
+        {lookOf(project.slug) ? (
+          <ProjectPanel project={project} wide own />
+        ) : (
+          <header>
+            <DetailTitle href={`/projects/${project.slug}`}>
+              <h1 className="display">{project.title}</h1>
+            </DetailTitle>
+            {project.description && <p className="mt-6 max-w-[48ch] text-lead">{project.description}</p>}
+          </header>
+        )}
+
+        {project.image && publicFileExists(project.image) && (
+          <div className="mt-12">
+            <ZoomableImage src={project.image} alt={project.title} priority />
+          </div>
+        )}
+
+        {project.longDescription.trim() && (
+          <div className="mt-12 max-w-[62ch] space-y-6">
+            {project.longDescription
+              .split("\n\n")
+              .filter((paragraph) => paragraph.trim())
+              .map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+          </div>
+        )}
+
+        <dl className="list mt-12">
+          {facts.map((fact) => (
+            <div key={fact.name}>
+              <dt className="list-name">{fact.name}</dt>
+              <dd className="list-text">{fact.text}</dd>
+            </div>
           ))}
-          {external.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link first-of-type:ml-auto"
-            >
-              {item.label} ↗
-            </a>
-          ))}
+        </dl>
+
+        {screenshots.length > 0 && (
+          <div className="mt-12 space-y-6">
+            {screenshots.map((src, index) => (
+              <ZoomableImage key={src} src={src} alt={`${project.title}, screenshot ${index + 1}`} />
+            ))}
+          </div>
+        )}
+
+        <p className="mt-14">
+          <Link href="/projects" className="text-link" transitionTypes={BACK}>
+            All projects
+          </Link>
         </p>
-      </header>
-
-      {project.image && publicFileExists(project.image) && (
-        <div className="mt-12">
-          <ZoomableImage src={project.image} alt={project.title} priority />
-        </div>
-      )}
-
-      {project.longDescription.trim() && (
-        <div className="mt-12 space-y-6 text-ink-2">
-          {project.longDescription
-            .split("\n\n")
-            .filter((paragraph) => paragraph.trim())
-            .map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-        </div>
-      )}
-
-      {project.highlights.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-ink-2">Highlights</h2>
-          <dl className="mt-3 space-y-3">
-            {project.highlights.map((highlight) => (
-              <div key={highlight.title}>
-                <dt className="inline font-medium">
-                  {highlight.title}
-                  <span className="font-normal text-ink-3">, </span>
-                </dt>
-                <dd className="inline text-ink-2">
-                  {highlight.description.charAt(0).toLowerCase() + highlight.description.slice(1)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      {screenshots.length > 0 && (
-        <section className="mt-16 space-y-6">
-          {screenshots.map((src, index) => (
-            <ZoomableImage key={src} src={src} alt={`${project.title}, screenshot ${index + 1}`} />
-          ))}
-        </section>
-      )}
-
-      <p className="mt-16 text-small">
-        <Link href="/projects" className="link" transitionTypes={BACK}>
-          All projects
-        </Link>
-      </p>
-    </article>
+      </article>
     </PageTransition>
   );
 }

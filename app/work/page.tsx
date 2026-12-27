@@ -1,4 +1,3 @@
-import { PageTitle } from "@/components/page-title";
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
 import { WorkList } from "./work-list";
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
 export default function Work() {
   return (
     <PageTransition>
-      <PageTitle title="Work" description="Where I have worked." />
+      <h1 className="display">Work</h1>
       <WorkList />
     </PageTransition>
   );
