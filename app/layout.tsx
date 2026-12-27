@@ -1,3 +1,5 @@
+import { Analytics } from "@weond/analytics/next";
+import { SpeedInsights } from "@weond/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import "./globals.css";
@@ -116,6 +118,8 @@ export default function RootLayout({
           <main>{children}</main>
         </div>
         <Navigated />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
